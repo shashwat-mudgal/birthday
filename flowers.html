@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snowfall Birthday</title>
+<style>
+body {
+  margin:0; padding:0; overflow:hidden;
+  background: #0f1724;
+  font-family: Arial, sans-serif;
+}
+
+/* Navigation Bar */
+nav {
+  position: fixed;
+  top:0; left:0; width:97%;
+  height:60px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(5px);
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  z-index: 1000;
+}
+
+nav .logo {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+nav .nav-links {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+nav .nav-links a {
+  color:#fff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+nav .nav-links a:hover { color:#33ccff; }
+
+/* Hamburger Menu */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 5px;
+}
+
+.nav-toggle span {
+  width: 25px;
+  height: 3px;
+  background: #fff;
+  display: block;
+  transition: 0.3s;
+}
+
+/* Responsive */
+@media screen and (max-width:768px){
+  nav .nav-links{
+    position: fixed;
+    top:60px; right:-100%;
+    background: rgba(15,23,36,0.95);
+    height: calc(100% - 60px);
+    width: 100px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    overflow-y: auto;
+    transition: right 0.3s ease;
+  }
+  nav .nav-links.active{ right:0; }
+  .nav-toggle{ display:flex; }
+}
+
+canvas {
+  display:block; 
+  position:absolute; 
+  top:0; left:0; 
+  z-index:0;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">💖 My Love</a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="mystery.html">Mystery Boxes</a>
+    <a href="loveletters.html">Love Letters</a>
+    <a href="#">Meow</a>
+  </div>
+  <div class="nav-toggle" id="nav-toggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+<canvas id="canvas"></canvas>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop autoplay>
+  <source src="assets/song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Hamburger menu toggle
+const toggle = document.getElementById('nav-toggle');
+const navLinks = document.querySelector('nav .nav-links');
+toggle.addEventListener('click', ()=>{
+  navLinks.classList.toggle('active');
+});
+
+// Canvas setup
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', ()=>{
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  initTextMask();
+});
+
+// Snowflake class
+class Snowflake{
+  constructor(){
+    this.x = Math.random()*W;
+    this.y = Math.random()*-H;
+    this.radius = 2 + Math.random()*2;
+    this.speed = 0.05 + Math.random()*0.2;
+  }
+  update(){ this.y += this.speed; if(this.y>H)this.y=-10; }
+  draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fillStyle="white"; ctx.fill(); }
+}
+
+// Blue cube class
+class Cube{
+  constructor(){
+    this.x = Math.random()*W;
+    this.y = Math.random()*-H;
+    this.size = 4 + Math.random()*2;
+    this.speed = 0.05 + Math.random()*0.15;
+    this.target = null;
+    this.stuck = false;
+  }
+  update(){
+    if(this.target){
+      const dx = this.target.x - this.x;
+      const dy = this.target.y - this.y;
+      this.x += dx*0.02; this.y += dy*0.02;
+      if(Math.abs(dx)<0.5 && Math.abs(dy)<0.5){
+        this.x=this.target.x; this.y=this.target.y; this.stuck=true;
+      }
+    } else { this.y += this.speed; if(this.y>H)this.y=-10; }
+  }
+  draw(){ ctx.fillStyle = "#33ccff"; ctx.fillRect(this.x-this.size/2,this.y-this.size/2,this.size,this.size); }
+}
+
+// Particles
+const snowflakes=[];
+const cubes=[];
+const totalSnow=300;
+let totalCubes=0; 
+for(let i=0;i<totalSnow;i++) snowflakes.push(new Snowflake());
+
+// Hidden canvas for text mask
+const textCanvas = document.createElement('canvas');
+const textCtx = textCanvas.getContext('2d');
+textCanvas.width = W; textCanvas.height = H;
+let textPixels=[];
+
+const message = "HAPPY BIRTHDAY\nMY BEAUTIFUL BELOVED,\nI MEOW YOU BABY";
+
+function initTextMask(){
+  textCanvas.width=W; textCanvas.height=H;
+  textCtx.clearRect(0,0,W,H);
+  textCtx.fillStyle='white';
+  const fontSize = Math.min(80,W/12);
+  textCtx.font = `bold ${fontSize}px Arial`;
+  textCtx.textAlign='center'; textCtx.textBaseline='middle';
+  const lines = message.split("\n");
+  const startY = H/2 - ((lines.length-1)*fontSize)/2;
+  lines.forEach((line,i)=> textCtx.fillText(line,W/2,startY + i*fontSize));
+
+  // extract pixels
+  const imageData = textCtx.getImageData(0,0,W,H);
+  textPixels=[];
+  for(let y=0;y<H;y+=4){ 
+    for(let x=0;x<W;x+=4){
+      const idx=(y*W+x)*4;
+      if(imageData.data[idx+3]>128) textPixels.push({x,y});
+    }
+  }
+  textPixels.sort((a,b)=>Math.random()-0.5);
+  totalCubes = textPixels.length;
+
+  cubes.length=0;
+  for(let i=0;i<totalCubes;i++) cubes.push(new Cube());
+}
+
+initTextMask();
+
+// Assign cubes gradually to text pixels
+let assignedIndex=0;
+function assignTargets(){
+  if(assignedIndex>=totalCubes) return;
+  const step=3; 
+  for(let i=0;i<step && assignedIndex<totalCubes;i++){
+    cubes[assignedIndex].target = textPixels[assignedIndex];
+    assignedIndex++;
+  }
+}
+
+// Animation loop
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  snowflakes.forEach(f=>{ f.update(); f.draw(); });
+  if(assignedIndex<totalCubes) assignTargets();
+  cubes.forEach(c=>{ c.update(); c.draw(); });
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>

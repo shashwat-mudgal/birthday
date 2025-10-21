@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Letters 💌</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --accent:#00cfff;
+  --card-radius:20px;
+  --shadow:0 12px 40px rgba(2,6,23,0.5);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background: radial-gradient(circle at 50% 10%, rgba(0,207,255,0.06), transparent),
+              linear-gradient(180deg,#071022 0%, #071a2a 70%);
+  color:#e6eef6;
+  font-family:inherit;
+  min-height:100vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+nav.navbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 24px;background: rgba(15,23,36,0.85);backdrop-filter: blur(8px);
+  position:sticky;top:0;z-index:100;
+}
+.navbar .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;}
+.navbar .logo .heart{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#00cfff,#0077ff);
+display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+.nav-links{display:flex;gap:18px;}
+.nav-links a{color:#e6eef6;text-decoration:none;font-weight:600;}
+.nav-links a:hover{color:var(--accent);}
+.hamburger{display:none;flex-direction:column;cursor:pointer;gap:4px;}
+.hamburger div{width:28px;height:3px;background:white;border-radius:2px;}
+@media(max-width:768px){
+  .nav-links{display:none;position:absolute;top:60px;right:24px;background:rgba(15,23,36,0.95);flex-direction:column;padding:12px 18px;border-radius:12px;}
+  .nav-links.show{display:flex;}
+  .hamburger{display:flex;}
+}
+
+main{flex:1;position:relative;height:calc(100vh - 60px);overflow:hidden;padding:12px;}
+
+h1{
+  font-size:32px;text-align:center;color:white;text-shadow:0 0 8px var(--accent);
+  margin:12px 0;
+}
+
+/* Floating Cards */
+.card{
+  position:absolute;
+  width:220px;
+  background:linear-gradient(135deg,#00cfff,#0077ff);
+  border-radius:var(--card-radius);
+  box-shadow:var(--shadow);
+  color:white;
+  cursor:pointer;
+  padding:20px;
+  font-size:16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, left 0.5s ease, top 0.5s ease;
+}
+.card:hover{
+  transform:scale(1.05);
+  box-shadow:0 20px 60px rgba(0,207,255,0.5);
+}
+.card.open{
+  width:300px;
+  height:auto;
+  z-index:500;
+  transition: all 0.5s ease;
+}
+
+/* Letter content */
+.card-content{
+  display:none;
+  margin-top:12px;
+  font-size:15px;
+  line-height:1.5;
+}
+
+/* Sparkle effect */
+.sparkle{
+  position:absolute;
+  width:8px;height:8px;
+  background:red;border-radius:50%;
+  opacity:0;pointer-events:none;
+  animation:pop 0.8s forwards;
+}
+@keyframes pop{
+  0%{transform:scale(0);opacity:1;}
+  100%{transform:scale(2);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">
+    <div class="heart">❤</div>
+    <div>Her Birthday</div>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="mystery.html">Mystery Boxes</a>
+    <a href="loveletters.html">Love Letters</a>
+    <a href="flowers.html">Meow</a>
+  </div>
+  <div class="hamburger" id="hamburger">
+    <div></div><div></div><div></div>
+  </div>
+</nav>
+
+<main id="main">
+  <h1>Love Letters 💌</h1>
+  <!-- Cards will be injected by JS -->
+</main>
+
+<!-- Audio -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="assets/song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  hamburger.addEventListener('click', ()=>navLinks.classList.toggle('show'));
+
+  const bgMusic = document.getElementById('bgMusic');
+  bgMusic.play().catch(()=>{});
+
+  const main = document.getElementById('main');
+
+  // Example letters
+  const letters = [
+    "Dear Meera, every moment with you is magical. You make my heart smile every day ❤️",
+    "You are my sunshine, my joy, and my love. I cherish every memory with you 🌸",
+    "No matter the distance, my heart is always with you. Happy Birthday, my love! ❤️🎉",
+    "Every time I see you, my world lights up. You are my dream come true 💙",
+    "With every heartbeat, I fall more in love with you. You complete me ❤️",
+  ];
+
+  const cards = [];
+
+  // Create floating cards
+  letters.forEach((text,i)=>{
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.style.left = Math.random()*(window.innerWidth-220) + 'px';
+    card.style.top = Math.random()*(window.innerHeight-200) + 'px';
+    card.innerHTML = `<div class="card-title">💌 Click to Open</div>
+                      <div class="card-content">${text}</div>`;
+    main.appendChild(card);
+    cards.push(card);
+  });
+
+  // Sparkle effect
+  function createSparkle(card){
+    for(let i=0;i<10;i++){
+      const sparkle = document.createElement('div');
+      sparkle.classList.add('sparkle');
+      sparkle.style.left = Math.random()*card.offsetWidth+'px';
+      sparkle.style.top = Math.random()*card.offsetHeight+'px';
+      card.appendChild(sparkle);
+      setTimeout(()=>sparkle.remove(),800);
+    }
+  }
+
+  // Drag + Click + Floating
+  cards.forEach(card=>{
+    let isDragging = false;
+    let startX=0, startY=0;
+    let offsetX=0, offsetY=0;
+    let floating = true;
+
+    card.addEventListener('mousedown', (e)=>{
+      isDragging = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      offsetX = e.clientX - card.offsetLeft;
+      offsetY = e.clientY - card.offsetTop;
+      card.style.transition = 'none';
+      card.style.zIndex = 1000;
+      floating = false;
+
+      function onMouseMove(e){
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if(!isDragging && Math.sqrt(dx*dx + dy*dy) > 3){
+          isDragging = true;
+        }
+        if(isDragging){
+          let x = e.clientX - offsetX;
+          let y = e.clientY - offsetY;
+          x = Math.max(0, Math.min(window.innerWidth - card.offsetWidth, x));
+          y = Math.max(50, Math.min(window.innerHeight - card.offsetHeight, y));
+          card.style.left = x + 'px';
+          card.style.top = y + 'px';
+        }
+      }
+
+      function onMouseUp(e){
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        card.style.transition = 'left 0.5s ease, top 0.5s ease, transform 0.3s ease, box-shadow 0.3s ease';
+        card.style.zIndex = 1;
+        floating = true;
+
+        // Always toggle open on click
+        const content = card.querySelector('.card-content');
+        if(card.classList.contains('open')){
+          content.style.display = 'none';
+          card.classList.remove('open');
+        } else{
+          content.style.display = 'block';
+          card.classList.add('open');
+          createSparkle(card);
+        }
+      }
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    });
+
+    function floatCard(){
+      if(floating && !card.classList.contains('open')){
+        let left = parseFloat(card.style.left);
+        let top = parseFloat(card.style.top);
+        left += (Math.random()-0.5)*0.3;
+        top += (Math.random()-0.5)*0.3;
+        left = Math.max(0, Math.min(window.innerWidth - card.offsetWidth, left));
+        top = Math.max(50, Math.min(window.innerHeight - card.offsetHeight, top));
+        card.style.left = left+'px';
+        card.style.top = top+'px';
+      }
+      requestAnimationFrame(floatCard);
+    }
+    floatCard();
+  });
+
+  // Overall floating animation
+  function floatCards(){
+    cards.forEach(card=>{
+      if(!card.classList.contains('open')){
+        let left = parseFloat(card.style.left);
+        let top = parseFloat(card.style.top);
+        left += (Math.random()-0.5)*0.3;
+        top += (Math.random()-0.5)*0.3;
+        left = Math.max(0, Math.min(window.innerWidth - card.offsetWidth, left));
+        top = Math.max(50, Math.min(window.innerHeight - card.offsetHeight, top));
+        card.style.left = left+'px';
+        card.style.top = top+'px';
+      }
+    });
+    requestAnimationFrame(floatCards);
+  }
+  floatCards();
+</script>
+</body>
+</html>
